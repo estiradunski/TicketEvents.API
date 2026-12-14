@@ -1,0 +1,59 @@
+### Manual checks (Visual Studio / Rider / VS Code REST Client).
+### Set the port to the one printed by `dotnet run`.
+@host = http://localhost:5000
+
+### 1. Create ticket -> Applied
+POST {{host}}/api/ticket-events
+Content-Type: application/json
+X-Correlation-Id: demo-1
+
+{
+  "eventId": "evt-1001",
+  "ticketId": "T-501",
+  "customerId": "C-100",
+  "type": "Created",
+  "status": "Open",
+  "subject": "Customer cannot log in",
+  "occurredAt": "2026-10-20T10:30:00Z"
+}
+
+### 2. Same event again -> Duplicate, nothing changes
+POST {{host}}/api/ticket-events
+Content-Type: application/json
+
+{
+  "eventId": "evt-1001",
+  "ticketId": "T-501",
+  "customerId": "C-100",
+  "type": "Created",
+  "status": "Open",
+  "subject": "Customer cannot log in",
+  "occurredAt": "2026-10-20T10:30:00Z"
+}
+
+### 3. Status change (no subject/customerId needed) -> Applied
+POST {{host}}/api/ticket-events
+Content-Type: application/json
+
+{
+  "eventId": "evt-1002",
+  "ticketId": "T-501",
+  "type": "StatusChanged",
+  "status": "InProgress",
+  "occurredAt": "2026-10-20T10:40:00Z"
+}
+
+### 4. Invalid status -> 400
+POST {{host}}/api/ticket-events
+Content-Type: application/json
+
+{
+  "eventId": "evt-1003",
+  "ticketId": "T-501",
+  "type": "StatusChanged",
+  "status": "Closed",
+  "occurredAt": "2026-10-20T10:45:00Z"
+}
+
+### 5. Current state
+GET {{host}}/api/tickets/T-501
